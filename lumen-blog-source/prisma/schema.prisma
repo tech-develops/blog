@@ -1,0 +1,67 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  role         String   @default("ADMIN")
+  posts        Post[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Post {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  excerpt     String?
+  content     String // MDX / markdown source
+  coverImage  String?
+  category    String?
+  tags        String? // comma-separated
+  status      String   @default("DRAFT") // DRAFT | PUBLISHED
+  views       Int      @default(0)
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  publishedAt DateTime?
+
+  @@index([status])
+  @@index([publishedAt])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String?
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model SiteSettings {
+  id            String  @id @default("singleton")
+  siteTitle     String  @default("Lumen Blog")
+  siteTagline   String? @default("Stories, ideas and inspiration")
+  aboutText     String?
+  facebookUrl   String?
+  youtubeUrl    String?
+  twitterUrl    String?
+  instagramUrl  String?
+  contactEmail  String?
+  contactPhone  String?
+  contactAddress String?
+}
